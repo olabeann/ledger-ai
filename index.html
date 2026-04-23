@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger·ai</title>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Pretendard','Apple SD Gothic Neo',sans-serif;background:#F7F8FA;color:#191F28;font-size:13px;min-height:100vh;}
+.gnb{background:#fff;border-bottom:1px solid #E8EAED;height:48px;display:flex;align-items:center;padding:0 20px;position:sticky;top:0;z-index:100;}
+.gnb-logo{display:flex;align-items:center;gap:7px;margin-right:32px;text-decoration:none;}
+.logo-mark{width:28px;height:28px;background:#3182F6;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.logo-mark svg{width:15px;height:15px;fill:#fff;}
+.logo-text{font-size:15px;font-weight:700;color:#191F28;letter-spacing:-0.3px;}
+.logo-text span{color:#3182F6;}
+.gnb-nav{display:flex;flex:1;}
+.gnb-nav a{font-size:13px;font-weight:500;color:#6B7684;padding:0 14px;height:48px;display:flex;align-items:center;text-decoration:none;border-bottom:2px solid transparent;transition:all 0.15s;}
+.gnb-nav a:hover{color:#191F28;}
+.gnb-nav a.active{color:#191F28;border-bottom-color:#191F28;font-weight:600;}
+.gnb-right{display:flex;align-items:center;gap:10px;}
+.gnb-search{display:flex;align-items:center;gap:6px;background:#F2F4F6;border-radius:8px;padding:0 12px;height:34px;width:200px;}
+.gnb-search input{border:none;background:none;font-size:12px;color:#191F28;outline:none;flex:1;font-family:inherit;}
+.gnb-search input::placeholder{color:#AEB5BC;}
+.gnb-search svg{width:14px;height:14px;fill:#AEB5BC;}
+.gnb-login{background:#3182F6;color:#fff;border:none;border-radius:8px;padding:0 16px;height:34px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+.mktbar{background:#fff;border-bottom:1px solid #E8EAED;padding:0 20px;height:54px;display:flex;align-items:center;gap:28px;overflow-x:auto;}
+.mkt-item{flex-shrink:0;}
+.mkt-label{font-size:11px;color:#8B95A1;}
+.mkt-val{font-size:13px;font-weight:600;color:#191F28;display:flex;align-items:center;gap:4px;margin-top:1px;}
+.mkt-chg.up{color:#F04452;font-size:11px;}
+.mkt-chg.dn{color:#2979FF;font-size:11px;}
+.mkt-divider{width:1px;height:26px;background:#E8EAED;flex-shrink:0;}
+.layout{display:grid;grid-template-columns:1fr 300px;min-height:calc(100vh - 102px);}
+.main-area{padding:16px 20px;display:flex;flex-direction:column;gap:12px;border-right:1px solid #E8EAED;}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.kpi-card{background:#fff;border-radius:10px;padding:14px 16px;border:1px solid #E8EAED;}
+.kpi-label{font-size:11px;color:#8B95A1;margin-bottom:5px;}
+.kpi-main{font-size:19px;font-weight:700;color:#191F28;line-height:1.1;margin-bottom:3px;letter-spacing:-0.4px;}
+.kpi-sub.up{font-size:11px;color:#F04452;}
+.kpi-sub.dn{font-size:11px;color:#2979FF;}
+.kpi-sub.gray{font-size:11px;color:#8B95A1;}
+.table-card{background:#fff;border-radius:10px;overflow:hidden;border:1px solid #E8EAED;}
+.tab-bar{display:flex;border-bottom:1px solid #E8EAED;}
+.tab{font-size:13px;font-weight:500;color:#8B95A1;padding:11px 16px;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;}
+.tab.active{color:#191F28;border-bottom-color:#191F28;font-weight:600;}
+.filter-row{display:flex;align-items:center;gap:5px;padding:10px 14px 6px;}
+.fbtn{font-size:12px;font-weight:500;color:#8B95A1;padding:4px 10px;border:1px solid #E8EAED;border-radius:20px;cursor:pointer;background:#fff;transition:all 0.15s;font-family:inherit;}
+.fbtn.active{background:#191F28;color:#fff;border-color:#191F28;}
+.hide-btn{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:11px;color:#8B95A1;cursor:pointer;background:none;border:none;font-family:inherit;}
+.t-head{display:grid;grid-template-columns:36px 1fr 100px 90px 120px 120px 110px 72px;padding:8px 14px;background:#F7F8FA;border-bottom:1px solid #E8EAED;font-size:11px;font-weight:500;color:#8B95A1;}
+.t-head>div{display:flex;align-items:center;}
+.t-head>div:not(:first-child):not(:nth-child(2)){justify-content:flex-end;}
+.t-row{display:grid;grid-template-columns:36px 1fr 100px 90px 120px 120px 110px 72px;padding:10px 14px;border-bottom:1px solid #F2F4F6;align-items:center;cursor:pointer;transition:background 0.1s;}
+.t-row:hover{background:#F7F8FA;}
+.t-row:last-child{border-bottom:none;}
+.t-rank{font-size:12px;color:#AEB5BC;font-weight:500;}
+.t-stock{display:flex;align-items:center;gap:8px;}
+.t-icon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+.t-name{font-size:13px;font-weight:600;color:#191F28;}
+.t-code{font-size:11px;color:#AEB5BC;margin-top:1px;}
+.t-num{font-size:13px;font-weight:600;color:#191F28;text-align:right;}
+.t-up{font-size:12px;font-weight:600;color:#F04452;text-align:right;}
+.t-dn{font-size:12px;font-weight:600;color:#2979FF;text-align:right;}
+.ratio-wrap{display:flex;align-items:center;gap:3px;}
+.ratio-bar{height:5px;border-radius:3px;flex:1;}
+.rl{font-size:10px;color:#F04452;min-width:18px;text-align:right;}
+.rr{font-size:10px;color:#2979FF;min-width:18px;}
+.t-score{text-align:right;}
+.sbadge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:18px;border-radius:20px;font-size:10px;font-weight:700;}
+.sa{background:#FFF0F0;color:#F04452;}
+.sb{background:#EBF3FF;color:#3182F6;}
+.sc{background:#FFF7E6;color:#F5A623;}
+.side-area{background:#fff;overflow-y:auto;}
+.dp{display:none;flex-direction:column;}
+.dp.show{display:flex;}
+.dp-hd{padding:14px 16px;border-bottom:1px solid #E8EAED;display:flex;align-items:center;gap:10px;}
+.dp-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.dp-name{font-size:15px;font-weight:700;}
+.dp-code-text{font-size:11px;color:#8B95A1;margin-top:1px;}
+.dp-price-area{padding:12px 16px;border-bottom:1px solid #E8EAED;}
+.dp-price{font-size:22px;font-weight:700;letter-spacing:-0.5px;}
+.dp-chg{font-size:13px;font-weight:600;margin-top:3px;}
+.dp-chg.up{color:#F04452;}
+.dp-chg.dn{color:#2979FF;}
+.dp-section{padding:12px 16px;border-bottom:1px solid #E8EAED;}
+.dp-sec-title{font-size:11px;color:#8B95A1;font-weight:500;margin-bottom:10px;}
+.candle-wrap{height:80px;display:flex;align-items:flex-end;gap:2px;}
+.candle-col{flex:1;display:flex;flex-direction:column;align-items:center;}
+.cb-up{background:#F04452;border-radius:1px;width:6px;}
+.cb-dn{background:#2979FF;border-radius:1px;width:6px;}
+.sc-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.sc-name{font-size:12px;color:#4E5968;width:58px;flex-shrink:0;}
+.sc-track{flex:1;height:4px;background:#F2F4F6;border-radius:2px;overflow:hidden;}
+.sc-fill{height:100%;border-radius:2px;}
+.sc-hi{background:#F04452;}
+.sc-mid{background:#3182F6;}
+.sc-lo{background:#AEB5BC;}
+.sc-num{font-size:11px;font-weight:600;color:#191F28;min-width:22px;text-align:right;font-family:monospace;}
+.news-item{margin-bottom:10px;cursor:pointer;}
+.news-tag{display:inline-block;font-size:10px;color:#8B95A1;background:#F2F4F6;padding:1px 6px;border-radius:4px;margin-bottom:3px;}
+.news-text{font-size:12px;color:#191F28;line-height:1.5;font-weight:500;}
+.news-time{font-size:10px;color:#AEB5BC;margin-top:2px;}
+.wl{height:100%;}
+.wl-tabs{display:flex;border-bottom:1px solid #E8EAED;padding:0 16px;}
+.wl-tab{font-size:13px;font-weight:500;color:#8B95A1;padding:12px 8px;cursor:pointer;border-bottom:2px solid transparent;}
+.wl-tab.active{color:#191F28;border-bottom-color:#191F28;font-weight:600;}
+.wl-sec-title{padding:12px 16px 4px;font-size:11px;color:#8B95A1;font-weight:500;}
+.wl-row{display:flex;align-items:center;padding:8px 16px;cursor:pointer;transition:background 0.1s;}
+.wl-row:hover{background:#F7F8FA;}
+.wl-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;margin-right:8px;}
+.wl-info{flex:1;min-width:0;}
+.wl-name{font-size:12px;font-weight:600;color:#191F28;}
+.wl-chg.up{font-size:11px;color:#F04452;}
+.wl-chg.dn{font-size:11px;color:#2979FF;}
+.wl-price{font-size:12px;font-weight:600;color:#191F28;text-align:right;flex-shrink:0;}
+.wl-heart{color:#E8EAED;font-size:14px;margin-left:8px;cursor:pointer;flex-shrink:0;}
+.wl-heart.on{color:#F04452;}
+.chat-fab{position:fixed;bottom:24px;right:24px;width:46px;height:46px;background:#3182F6;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;box-shadow:0 4px 14px rgba(49,130,246,0.45);z-index:200;}
+.chat-fab svg{width:20px;height:20px;fill:#fff;}
+.chat-panel{position:fixed;bottom:78px;right:24px;width:295px;background:#fff;border-radius:14px;overflow:hidden;display:none;flex-direction:column;z-index:200;border:1px solid #E8EAED;box-shadow:0 8px 32px rgba(0,0,0,0.12);}
+.chat-panel.open{display:flex;}
+.chat-top{background:#3182F6;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;}
+.chat-dot{width:7px;height:7px;border-radius:50%;background:#6FCF97;margin-right:6px;}
+.chat-top-name{font-size:13px;font-weight:600;color:#fff;display:flex;align-items:center;}
+.chat-x{background:none;border:none;color:rgba(255,255,255,0.7);cursor:pointer;font-size:18px;line-height:1;}
+.chat-msgs{padding:12px;display:flex;flex-direction:column;gap:8px;max-height:250px;overflow-y:auto;}
+.bubble{max-width:86%;padding:9px 11px;border-radius:12px;font-size:12px;line-height:1.6;}
+.bubble.ai{background:#F2F4F6;color:#191F28;align-self:flex-start;border-bottom-left-radius:3px;}
+.bubble.user{background:#3182F6;color:#fff;align-self:flex-end;border-bottom-right-radius:3px;}
+.fn-tag{font-size:10px;color:#1B64DA;background:#EBF3FF;padding:2px 7px;border-radius:4px;margin-top:4px;display:inline-block;font-weight:600;}
+.chat-irow{display:flex;gap:6px;padding:10px;border-top:1px solid #E8EAED;}
+.chat-irow input{flex:1;font-size:12px;border:1px solid #E8EAED;border-radius:8px;padding:7px 10px;background:#F7F8FA;color:#191F28;outline:none;font-family:inherit;}
+.chat-irow input:focus{border-color:#3182F6;}
+.chat-send{background:#3182F6;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+</style>
+</head>
+<body>
+
+<nav class="gnb">
+  <a class="gnb-logo" href="#">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg></div>
+    <span class="logo-text">Ledger<span>·ai</span></span>
+  </a>
+  <div class="gnb-nav">
+    <a href="#" class="active">홈</a>
+    <a href="#">피드</a>
+    <a href="#">주식 골라보기</a>
+    <a href="#">내 계좌</a>
+  </div>
+  <div class="gnb-right">
+    <div class="gnb-search">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <input type="text" placeholder="/ 를 눌러 검색하세요">
+    </div>
+    <button class="gnb-login">로그인</button>
+  </div>
+</nav>
+
+<div class="mktbar">
+  <div class="mkt-item">
+    <div class="mkt-label">달러 환율</div>
+    <div class="mkt-val">1,477.40 <span class="mkt-chg dn">-0.2 (0.01%)</span></div>
+  </div>
+  <div class="mkt-divider"></div>
+  <div class="mkt-item">
+    <div class="mkt-label">나스닥</div>
+    <div class="mkt-val">24,438.50 <span class="mkt-chg dn">-219.06 (0.88%)</span></div>
+  </div>
+  <div class="mkt-divider"></div>
+  <div class="mkt-item">
+    <div class="mkt-label">S&P 500</div>
+    <div class="mkt-val">7,108.40 <span class="mkt-chg dn">-29.5 (0.41%)</span></div>
+  </div>
+  <div class="mkt-divider"></div>
+  <div class="mkt-item">
+    <div class="mkt-label">총 평가액</div>
+    <div class="mkt-val">₩128.4M <span class="mkt-chg up">+1.73%</span></div>
+  </div>
+  <div class="mkt-divider"></div>
+  <div class="mkt-item">
+    <div class="mkt-label">Ledger Score</div>
+    <div class="mkt-val">82 <span style="font-size:11px;color:#8B95A1;font-weight:400;">/100 · B+ 성장형</span></div>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="main-area">
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-label">총 평가액</div><div class="kpi-main">₩128,420,500</div><div class="kpi-sub up">+₩2,180,400 · +1.73%</div></div>
+      <div class="kpi-card"><div class="kpi-label">오늘 수익</div><div class="kpi-main">+₩921,700</div><div class="kpi-sub up">▲ 0.73%</div></div>
+      <div class="kpi-card"><div class="kpi-label">연간 수익률</div><div class="kpi-main">+24.8%</div><div class="kpi-sub up">vs S&P 500 +18.1%</div></div>
+      <div class="kpi-card"><div class="kpi-label">Ledger Score</div><div class="kpi-main">82 <span style="font-size:13px;font-weight:400;color:#AEB5BC;">/100</span></div><div class="kpi-sub up">B+ · 성장형</div></div>
+    </div>
+
+    <div class="table-card">
+      <div class="tab-bar">
+        <div class="tab active" onclick="setTab(this)">전체</div>
+        <div class="tab" onclick="setTab(this)">국내</div>
+        <div class="tab" onclick="setTab(this)">해외</div>
+        <div class="tab" onclick="setTab(this)">AI 추천</div>
+        <div class="tab" onclick="setTab(this)">거래 내역</div>
+      </div>
+      <div class="filter-row">
+        <button class="fbtn active" onclick="setFilter(this)">실시간</button>
+        <button class="fbtn" onclick="setFilter(this)">1일</button>
+        <button class="fbtn" onclick="setFilter(this)">1주일</button>
+        <button class="fbtn" onclick="setFilter(this)">1개월</button>
+        <button class="fbtn" onclick="setFilter(this)">3개월</button>
+        <button class="fbtn" onclick="setFilter(this)">1년</button>
+        <button class="hide-btn">투자위험 주식 숨기기</button>
+      </div>
+      <div class="t-head">
+        <div>순위</div><div>종목</div>
+        <div style="justify-content:flex-end;">현재가</div>
+        <div style="justify-content:flex-end;">등락률</div>
+        <div style="justify-content:flex-end;">평가액</div>
+        <div style="justify-content:flex-end;">손익</div>
+        <div>매수/매도 비율</div>
+        <div style="justify-content:flex-end;">점수</div>
+      </div>
+      <div class="t-row" onclick="pick('AAPL')">
+        <div class="t-rank">1</div>
+        <div class="t-stock"><div class="t-icon" style="background:#F0F0F0;color:#333;">AP</div><div><div class="t-name">Apple Inc.</div><div class="t-code">AAPL · 10주</div></div></div>
+        <div class="t-num">$229.87</div><div class="t-up">+1.24%</div>
+        <div class="t-up">₩3,098,400</div><div class="t-up">+₩412,100</div>
+        <div class="ratio-wrap"><span class="rl">60</span><div class="ratio-bar" style="background:linear-gradient(to right,#F04452 60%,#2979FF 60%);"></div><span class="rr">40</span></div>
+        <div class="t-score"><span class="sbadge sa">A</span></div>
+      </div>
+      <div class="t-row" onclick="pick('NVDA')">
+        <div class="t-rank">2</div>
+        <div class="t-stock"><div class="t-icon" style="background:#E8F5E0;color:#2E7D32;">NV</div><div><div class="t-name">NVIDIA Corp.</div><div class="t-code">NVDA · 3주</div></div></div>
+        <div class="t-num">$892.40</div><div class="t-up">+2.81%</div>
+        <div class="t-up">₩3,608,680</div><div class="t-up">+₩1,124,200</div>
+        <div class="ratio-wrap"><span class="rl">71</span><div class="ratio-bar" style="background:linear-gradient(to right,#F04452 71%,#2979FF 71%);"></div><span class="rr">29</span></div>
+        <div class="t-score"><span class="sbadge sa">A</span></div>
+      </div>
+      <div class="t-row" onclick="pick('005930')">
+        <div class="t-rank">3</div>
+        <div class="t-stock"><div class="t-icon" style="background:#E8EAED;color:#1428A0;font-size:8px;">삼성</div><div><div class="t-name">삼성전자</div><div class="t-code">005930 · 50주</div></div></div>
+        <div class="t-num">₩78,400</div><div class="t-dn">-0.51%</div>
+        <div class="t-up">₩3,920,000</div><div class="t-dn">-₩180,000</div>
+        <div class="ratio-wrap"><span class="rl">43</span><div class="ratio-bar" style="background:linear-gradient(to right,#F04452 43%,#2979FF 43%);"></div><span class="rr">57</span></div>
+        <div class="t-score"><span class="sbadge sb">B+</span></div>
+      </div>
+      <div class="t-row" onclick="pick('TSLA')">
+        <div class="t-rank">4</div>
+        <div class="t-stock"><div class="t-icon" style="background:#FFEBEE;color:#C62828;">TS</div><div><div class="t-name">Tesla Inc.</div><div class="t-code">TSLA · 5주</div></div></div>
+        <div class="t-num">$178.22</div><div class="t-dn">-0.65%</div>
+        <div class="t-up">₩1,201,580</div><div class="t-dn">-₩484,220</div>
+        <div class="ratio-wrap"><span class="rl">34</span><div class="ratio-bar" style="background:linear-gradient(to right,#F04452 34%,#2979FF 34%);"></div><span class="rr">66</span></div>
+        <div class="t-score"><span class="sbadge sc">C+</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="side-area">
+    <div class="dp" id="dp">
+      <div class="dp-hd">
+        <div class="dp-icon" id="dpIco"></div>
+        <div><div class="dp-name" id="dpN"></div><div class="dp-code-text" id="dpC"></div></div>
+      </div>
+      <div class="dp-price-area">
+        <div class="dp-price" id="dpP"></div>
+        <div class="dp-chg" id="dpG"></div>
+      </div>
+      <div class="dp-section">
+        <div class="dp-sec-title">일봉</div>
+        <div class="candle-wrap" id="cChart"></div>
+      </div>
+      <div class="dp-section">
+        <div class="dp-sec-title">Ledger Score 상세</div>
+        <div id="sDet"></div>
+      </div>
+      <div class="dp-section" style="border-bottom:none;">
+        <div class="dp-sec-title">한 줄 요약</div>
+        <div id="nArea"></div>
+      </div>
+    </div>
+
+    <div class="wl" id="wlPanel">
+      <div class="wl-tabs">
+        <div class="wl-tab active">관심</div>
+        <div class="wl-tab">최근 본</div>
+        <div class="wl-tab">실시간</div>
+      </div>
+      <div class="wl-sec-title">관심 주식 TOP 10</div>
+      <div id="wlList"></div>
+    </div>
+  </div>
+</div>
+
+<button class="chat-fab" id="fabBtn"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg></button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-top">
+    <div class="chat-top-name"><span class="chat-dot"></span>Ledger Assistant</div>
+    <button class="chat-x" id="chatX">✕</button>
+  </div>
+  <div class="chat-msgs" id="chatMsgs">
+    <div class="bubble ai">안녕하세요. 보유하신 종목을 말씀해 주세요. 여러 종목도 한 번에 가능합니다.</div>
+    <div class="bubble user">애플 10주랑 엔비디아 3주 가지고 있어</div>
+    <div class="bubble ai">2건 등록했습니다.<div><span class="fn-tag">register_asset ×2</span></div></div>
+  </div>
+  <div class="chat-irow">
+    <input type="text" id="chatIn" placeholder="종목을 입력하세요...">
+    <button class="chat-send" id="chatSend">전송</button>
+  </div>
+</div>
+
+<script>
+const D={
+  AAPL:{n:'Apple Inc.',c:'AAPL',p:'$229.87',g:'+2.74 (+1.24%)',up:true,ico:'AP',bg:'#F0F0F0',fg:'#333',
+    scores:[{l:'성장성',v:78},{l:'수익성',v:85},{l:'재무안정',v:91},{l:'밸류에이션',v:70},{l:'모멘텀',v:82}],
+    news:[{t:'소식',x:'AI 칩 수요 증가, 서버 매출 급증 전망',d:'25분 전'},{t:'분석',x:'외국인·기관 순매수 3일 연속',d:'2시간 전'}]},
+  NVDA:{n:'NVIDIA Corp.',c:'NVDA',p:'$892.40',g:'+24.40 (+2.81%)',up:true,ico:'NV',bg:'#E8F5E0',fg:'#2E7D32',
+    scores:[{l:'성장성',v:94},{l:'수익성',v:91},{l:'재무안정',v:82},{l:'밸류에이션',v:61},{l:'모멘텀',v:88}],
+    news:[{t:'실적',x:'데이터센터 매출 전년比 +220% 사상 최대',d:'1시간 전'},{t:'소식',x:'블랙웰 GPU 공급망 정상화 확인',d:'5시간 전'}]},
+  '005930':{n:'삼성전자',c:'005930',p:'₩78,400',g:'-400 (-0.51%)',up:false,ico:'삼성',bg:'#E8EAED',fg:'#1428A0',
+    scores:[{l:'성장성',v:62},{l:'수익성',v:71},{l:'재무안정',v:88},{l:'밸류에이션',v:79},{l:'모멘텀',v:55}],
+    news:[{t:'소식',x:'HBM4 양산 일정 앞당겨 하반기 공급 예정',d:'30분 전'},{t:'분석',x:'외국인 순매도 지속, 수급 주의',d:'14시간 전'}]},
+  TSLA:{n:'Tesla Inc.',c:'TSLA',p:'$178.22',g:'-1.17 (-0.65%)',up:false,ico:'TS',bg:'#FFEBEE',fg:'#C62828',
+    scores:[{l:'성장성',v:55},{l:'수익성',v:48},{l:'재무안정',v:72},{l:'밸류에이션',v:42},{l:'모멘텀',v:38}],
+    news:[{t:'소식',x:'유럽 EV 판매 부진, 점유율 하락 우려',d:'45분 전'},{t:'분석',x:'차익실현 매물 집중 — 단기 조정 가능성',d:'3시간 전'}]}
+};
+
+function pick(code){
+  const s=D[code];
+  document.getElementById('dp').className='dp show';
+  document.getElementById('wlPanel').style.display='none';
+  const ico=document.getElementById('dpIco');
+  ico.textContent=s.ico;ico.style.background=s.bg;ico.style.color=s.fg;
+  ico.style.fontSize=s.ico.length>2?'8px':'11px';
+  document.getElementById('dpN').textContent=s.n;
+  document.getElementById('dpC').textContent=s.c;
+  document.getElementById('dpP').textContent=s.p;
+  const g=document.getElementById('dpG');g.textContent=s.g;g.className='dp-chg '+(s.up?'up':'dn');
+  const cc=document.getElementById('cChart');cc.innerHTML='';
+  [55,62,48,70,65,58,72,68,75,80,72,78,85,90,82].forEach((h,i)=>{
+    const d=document.createElement('div');d.className='candle-col';d.style.flex='1';d.style.display='flex';d.style.alignItems='flex-end';
+    const b=document.createElement('div');b.className=i%3===2?'cb-dn':'cb-up';b.style.height=h+'%';b.style.width='6px';b.style.borderRadius='1px';
+    d.appendChild(b);cc.appendChild(d);
+  });
+  const sd=document.getElementById('sDet');sd.innerHTML='';
+  s.scores.forEach(sc=>{
+    const cls=sc.v>=80?'sc-hi':sc.v>=60?'sc-mid':'sc-lo';
+    sd.innerHTML+=`<div class="sc-row"><span class="sc-name">${sc.l}</span><div class="sc-track"><div class="sc-fill ${cls}" style="width:${sc.v}%"></div></div><span class="sc-num">${sc.v}</span></div>`;
+  });
+  const na=document.getElementById('nArea');na.innerHTML='';
+  s.news.forEach(n=>{na.innerHTML+=`<div class="news-item"><span class="news-tag">${n.t}</span><div class="news-text">${n.x}</div><div class="news-time">${n.d}</div></div>`;});
+}
+
+const wlData=[
+  {n:'삼성중공업',c:'010140',p:'35,000원',chg:'+1,000원(2.94%)',up:true,ico:'중공',bg:'#E8EAED',fg:'#333'},
+  {n:'사피엔반도체',c:'SAPH',p:'51,100원',chg:'+3,500원(7.35%)',up:true,ico:'SP',bg:'#EBF3FF',fg:'#3182F6'},
+  {n:'삼성전자',c:'005930',p:'224,000원',chg:'-500원(0.22%)',up:false,ico:'삼성',bg:'#E8EAED',fg:'#1428A0'},
+  {n:'SK하이닉스',c:'000660',p:'1,227,000원',chg:'+2,000원(0.16%)',up:true,ico:'SK',bg:'#FFEBEE',fg:'#C62828'},
+  {n:'인텔',c:'INTC',p:'117,676원',chg:'+19,001원(19.25%)',up:true,ico:'IN',bg:'#E8EAF6',fg:'#3949AB'},
+  {n:'두산에너빌리티',c:'034020',p:'122,800원',chg:'+200원(0.16%)',up:true,ico:'두산',bg:'#E3F2FD',fg:'#1565C0'},
+  {n:'DB하이텍',c:'000990',p:'152,800원',chg:'+15,400원(11.20%)',up:true,ico:'DB',bg:'#F3E5F5',fg:'#6A1B9A'},
+  {n:'삼성SDI',c:'006400',p:'647,000원',chg:'+17,000원(2.69%)',up:true,ico:'SDI',bg:'#E8EAED',fg:'#1428A0'},
+  {n:'HD현대중공업',c:'329180',p:'660,000원',chg:'+19,000원(2.96%)',up:true,ico:'HD',bg:'#E3F2FD',fg:'#0D47A1'},
+  {n:'한화엔진',c:'082740',p:'73,200원',chg:'+3,100원(4.42%)',up:true,ico:'한화',bg:'#FFF3E0',fg:'#E65100'},
+];
+const wl=document.getElementById('wlList');
+wlData.forEach(s=>{
+  const r=document.createElement('div');r.className='wl-row';
+  r.innerHTML=`<div class="wl-icon" style="background:${s.bg};color:${s.fg};font-size:${s.ico.length>2?'8px':'10px'}">${s.ico}</div><div class="wl-info"><div class="wl-name">${s.n}</div><div class="wl-chg ${s.up?'up':'dn'}">${s.chg}</div></div><div class="wl-price">${s.p}</div><span class="wl-heart" onclick="this.classList.toggle('on');event.stopPropagation()">♥</span>`;
+  wl.appendChild(r);
+});
+
+function setTab(el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+function setFilter(el){document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+
+document.getElementById('fabBtn').addEventListener('click',()=>document.getElementById('chatPanel').classList.toggle('open'));
+document.getElementById('chatX').addEventListener('click',()=>document.getElementById('chatPanel').classList.remove('open'));
+document.getElementById('chatSend').addEventListener('click',()=>{
+  const i=document.getElementById('chatIn'),v=i.value.trim();if(!v)return;
+  const m=document.getElementById('chatMsgs');
+  const u=document.createElement('div');u.className='bubble user';u.textContent=v;m.appendChild(u);i.value='';m.scrollTop=m.scrollHeight;
+  setTimeout(()=>{
+    const a=document.createElement('div');a.className='bubble ai';a.textContent='분석 중...';m.appendChild(a);m.scrollTop=m.scrollHeight;
+    setTimeout(()=>{a.innerHTML='등록 완료! 포트폴리오에 반영됐습니다.<div><span class="fn-tag">register_asset</span></div>';m.scrollTop=m.scrollHeight;},800);
+  },400);
+});
+document.getElementById('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('chatSend').click();});
+</script>
+</body>
+</html>
